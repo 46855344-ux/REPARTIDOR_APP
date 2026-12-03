@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Paquete en movimiento: delivery -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,30l22,12 -22,12 -22,-12z" />
+    <path
+        android:fillColor="#E6FFFFFF"
+        android:pathData="M32,42l22,12v26l-22,-12z" />
+    <path
+        android:fillColor="#B3FFFFFF"
+        android:pathData="M76,42l-22,12v26l22,-12z" />
+    <path
+        android:fillColor="#FFFFE066"
+        android:pathData="M52,31.5l4,2v17l-4,-2z" />
+    <!-- Líneas de velocidad -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M21,50h8M22,60h8M25,70h7"
+        android:strokeColor="#FFFFE066"
+        android:strokeLineCap="round"
+        android:strokeWidth="3" />
+</vector>
