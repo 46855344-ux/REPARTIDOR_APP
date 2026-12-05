@@ -106,9 +106,26 @@ class PedidoRepository(
         nuevoEstado: String
     ): Result<Unit> = withContext(Dispatchers.IO) {
         try {
+            val anterior = pedidoDao.obtenerPorId(pedidoId)?.estado
+            operacionDao.limpiarErroresPorPedido(pedidoId)
             pedidoDao.actualizarEstado(pedidoId, nuevoEstado, null)
             encolarEstado(correo, pedidoId, nuevoEstado)
             subirPendientes(correo)
+
+            // Si el servidor rechazó la transición (por ejemplo, un pedido
+            // que aún no está LISTO o un QR sin confirmar), se revierte el
+            // estado local para no mostrar un entregado que Neon no tiene.
+            if (operacionDao.obtenerErrorPorPedido(pedidoId) != null) {
+                if (anterior != null) {
+                    pedidoDao.actualizarEstado(pedidoId, anterior, null)
+                }
+                return@withContext Result.failure(
+                    Exception(
+                        "El servidor rechazó el cambio de estado. " +
+                            "Revisa que el pedido esté LISTO y el pago confirmado."
+                    )
+                )
+            }
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(Exception("No se pudo cambiar el estado: ${e.localizedMessage}"))
@@ -127,6 +144,8 @@ class PedidoRepository(
         longitud: Double?
     ): Result<Unit> = withContext(Dispatchers.IO) {
         try {
+            val anterior = pedidoDao.obtenerPorId(pedidoId)?.estado
+            operacionDao.limpiarErroresPorPedido(pedidoId)
             val payloadEntrega = JSONObject().apply {
                 put("pedidoId", pedidoId)
                 put("usuarioCorreo", correo)
@@ -147,6 +166,18 @@ class PedidoRepository(
             pedidoDao.actualizarEstado(pedidoId, estadoFinal, null)
             encolarEstado(correo, pedidoId, estadoFinal)
             subirPendientes(correo)
+
+            if (operacionDao.obtenerErrorPorPedido(pedidoId) != null) {
+                if (anterior != null) {
+                    pedidoDao.actualizarEstado(pedidoId, anterior, null)
+                }
+                return@withContext Result.failure(
+                    Exception(
+                        "El servidor rechazó la entrega. " +
+                            "Revisa la foto, el estado del pedido y el pago QR."
+                    )
+                )
+            }
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(Exception("No se pudo registrar la entrega: ${e.localizedMessage}"))

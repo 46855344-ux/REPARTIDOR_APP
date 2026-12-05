@@ -162,6 +162,7 @@ class PedidoViewModel(
                         isSincronizando = false,
                         mensaje = "Pedido actualizado a $estado"
                     )
+                    refrescarSilencioso()
                 }
                 .onFailure {
                     uiState = uiState.copy(
@@ -194,6 +195,7 @@ class PedidoViewModel(
                     isSincronizando = false,
                     mensaje = "Entrega registrada con evidencia"
                 )
+                refrescarSilencioso()
             }.onFailure {
                 uiState = uiState.copy(
                     isSincronizando = false,
